@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Trang Thông Tin Hiện Đại - Quản Lý Cấp Bậc Mở Rộng</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(to bottom right, #e0f7fa, #f0f0f0);
+    color: #333;
+    min-height: 100vh;
+}
+
+/* Container chính */
+#container {
+    max-width: 700px;
+    margin: 80px auto 40px;
+    background:white;
+    padding:30px;
+    border-radius:12px;
+    box-shadow:0 8px 20px rgba(0,0,0,0.15);
+    position:relative;
+    transition: all 0.3s ease;
+}
+
+/* Tiêu đề */
+h2 {
+    text-align:center;
+    margin-bottom:20px;
+    color:#007BFF;
+}
+
+/* Các thông tin */
+.infoItem {
+    background:#e3f2fd;
+    padding:15px;
+    margin:15px 0;
+    border-radius:10px;
+    font-size:14px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    position: relative; 
+}
+
+.infoHeader {
+    font-weight:bold;
+    margin-bottom:8px;
+    font-size:13px;
+    color:#0056b3;
+}
+
+/* Hamburger menu */
+.hamburger {
+    position: fixed;
+    top:15px;
+    left:15px;
+    cursor:pointer;
+    font-size:28px;
+    z-index:1000;
+    color:#007BFF;
+    transition: transform 0.3s;
+}
+.hamburger:hover {
+    transform: rotate(90deg);
+}
+
+/* Menu trượt */
+.menu {
+    display:none;
+    position:fixed;
+    top:0;
+    left:0;
+    width:220px;
+    height:100%;
+    background:#007BFF;
+    color:white;
+    padding:30px 15px;
+    box-shadow:2px 0 10px rgba(0,0,0,0.3);
+    z-index:999;
+    border-radius:0 12px 12px 0;
+}
+.menu button {
+    width:100%;
+    margin:12px 0;
+    padding:12px;
+    background:#0056b3;
+    color:white;
+    border:none;
+    cursor:pointer;
+    text-align:left;
+    border-radius:6px;
+    font-size:14px;
+    transition: background 0.2s;
+}
+.menu button:hover { background:#003f7f; }
+
+/* Forms */
+form { margin-top:20px; }
+textarea, input[type="password"], input[type="text"], input[type="file"], input[type="submit"] {
+    width:100%;
+    padding:10px;
+    margin-top:10px;
+    border-radius:6px;
+    border:1px solid #ccc;
+    font-size:14px;
+}
+input[type="submit"], button.btn-submit {
+    cursor:pointer;
+    background:#007BFF;
+    color:white;
+    border:none;
+    transition: background 0.2s;
+    padding: 10px;
+    margin-top: 10px;
+}
+input[type="submit"]:hover, button.btn-submit:hover { background:#0056b3; }
+
+#loginForm, #postSection, #changePassForm, #accountMngForm { display:none; }
+
+/* Ảnh hiển thị */
+.infoImage {
+    margin-top:10px;
+    max-width:100%;
+    border-radius:8px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+/* Nút Xoá bài */
+.delete-btn {
+    margin-left: 10px;
+    background: #FF4C4C !important;
+    border: none !important;
+    color: white !important;
+    padding: 6px 12px !important;
+    border-radius: 5px !important;
+    cursor: pointer !important;
+    font-size: 12px !important;
+    transition: background 0.2s;
+}
+.delete-btn:hover { background: #CC3D3D !important; }
+
+/* Account Management */
+#accountList { margin-top: 15px; }
+.account-item {
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap; 
+    background: #fff;
+    font-size: 13px;
+}
+.account-info {
+    font-size: 14px;
+    margin-right: 15px;
+    font-weight: bold;
+    color: #007BFF;
+    flex-grow: 1;
+}
+.account-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 5px; 
+}
+.account-item button {
+    padding: 5px 10px;
+    background: #FF4C4C;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+}
+.account-item select {
+    padding: 4px;
+    border-radius: 4px;
+    font-size: 12px;
+}
+
+</style>
+</head>
+<body>
+
+<div class="hamburger" onclick="toggleMenu()">☰</div>
+
+<div class="menu" id="sideMenu">
+    <div style="font-size: 18px; margin-bottom: 20px; font-weight: bold;">Menu</div>
+    <button onclick="showLogin(); toggleMenu()">Đăng nhập</button>
+    <button id="menuLogout" onclick="logout()" style="display: none;">Đăng xuất</button>
+</div>
+
+<div id="container">
+    <h2>Thông tin chung</h2>
+    
+    <div id="postSection">
+        <h3 id="postFormTitle">Đăng thông tin mới</h3>
+        <textarea id="infoText" rows="4" placeholder="Nhập thông tin..."></textarea>
+        <input type="file" id="infoImage" accept="image/*">
+        <button class="btn-submit" onclick="submitInfo()">Gửi bài</button>
+    </div>
+    
+    <div id="userActions" style="margin-top: 15px; text-align: right; display: none;">
+        <button id="btnAccountMng" class="btn-submit" onclick="showAccountManagement()" style="background:#28A745; margin-right: 10px; display: none;">Quản lý TK</button>
+        <button id="btnChangePass" class="btn-submit" onclick="showChangePass()">Đổi mật khẩu</button>
+        <button id="btnPostLogout" class="btn-submit" onclick="logout()" style="background:#6C757D;">Đăng xuất</button>
+    </div>
+
+    <div id="accountMngForm">
+        <h3>Quản lý Tài khoản (Super-Admin)</h3>
+        
+        <div style="border: 1px dashed #ccc; padding: 15px; border-radius: 8px; margin-bottom: 15px;">
+            <h4 style="margin-bottom: 10px;">Tạo tài khoản mới</h4>
+            <label for="createRoleSelect">Cấp bậc:</label>
+            <select id="createRoleSelect" style="padding: 5px; border-radius: 5px; border: 1px solid #ccc;">
+                <option value="member">Thành viên (Member)</option>
+                <option value="sub-admin">Admin Cấp dưới (Sub-Admin)</option>
+                <option value="super-admin">Admin Cấp cao (Super-Admin)</option>
+            </select>
+            <input type="text" id="newUsername" placeholder="Tên đăng nhập" style="margin-top: 5px;">
+            <input type="password" id="newUserPassword" placeholder="Mật khẩu">
+            <button class="btn-submit" onclick="createUser()">Tạo tài khoản</button>
+            <p id="createUserMsg" style="color:red; margin-top: 5px;"></p>
+        </div>
+
+        <h4>Danh sách Tài khoản (Chỉnh sửa cấp bậc)</h4>
+        <div id="accountList">
+            </div>
+        <button class="btn-submit" onclick="hideAccountManagement()" style="background:#6C757D;">Quay lại</button>
+    </div>
+    
+    <div id="changePassForm">
+        <h3>Đổi mật khẩu</h3>
+        <input type="password" id="currentPassword" placeholder="Mật khẩu hiện tại">
+        <input type="password" id="newPassword" placeholder="Mật khẩu mới">
+        <button class="btn-submit" onclick="changePassword()">Cập nhật</button>
+        <button class="btn-submit" onclick="hideChangePass()" style="background:#6C757D;">Hủy</button>
+        <p id="passMsg" style="color:green;"></p>
+    </div>
+
+    <div id="loginForm">
+        <h3>Đăng nhập</h3>
+        <input type="text" id="username" placeholder="Tên đăng nhập">
+        <input type="password" id="password" placeholder="Mật khẩu">
+        <input class="btn-submit" type="submit" value="Đăng nhập" onclick="loginUser()">
+        <p id="loginError" style="color:red;"></p>
+    </div>
+
+    <hr style="margin: 25px 0;">
+
+    <div id="infoList">
+        </div>
+</div>
+
+<script>
+// Khởi tạo dữ liệu mặc định
+// Super-Admin mặc định: user=admin, pass=admin, role='super-admin'
+const SUPER_ADMIN_USER = "admin"; 
+const DEFAULT_PASS = "admin";
+
+function initStorage() {
+    let users = JSON.parse(localStorage.getItem("users"));
+    // Đảm bảo Super-Admin mặc định tồn tại
+    if (!users || !users.some(u => u.user === SUPER_ADMIN_USER && u.role === 'super-admin')) {
+        const defaultAdmin = [{ user: SUPER_ADMIN_USER, pass: DEFAULT_PASS, role: 'super-admin' }];
+        localStorage.setItem("users", JSON.stringify(defaultAdmin));
+    }
+    
+    if (!localStorage.getItem("infoData")) {
+        localStorage.setItem("infoData", "[]");
+    }
+}
+initStorage();
+
+// Biến lưu trạng thái đăng nhập
+let currentUser = null; // {user: "...", role: "..."}
+
+// Load thông tin
+let infoData = JSON.parse(localStorage.getItem("infoData"));
+renderInfo();
+
+// --- Chức năng chung ---
+
+function toggleMenu() {
+    const menu = document.getElementById("sideMenu");
+    menu.style.display = menu.style.display === "block" ? "none" : "block";
+}
+
+function showLogin() {
+    // Ẩn tất cả các form chức năng
+    document.getElementById("postSection").style.display = "none";
+    document.getElementById("userActions").style.display = "none";
+    document.getElementById("changePassForm").style.display = "none";
+    document.getElementById("accountMngForm").style.display = "none";
+
+    // Hiển thị form login
+    document.getElementById("loginForm").style.display = "block";
+    document.getElementById("loginForm").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function loginUser() {
+    const user = document.getElementById("username").value;
+    const pass = document.getElementById("password").value;
+    const users = JSON.parse(localStorage.getItem("users"));
+    const account = users.find(u => u.user === user && u.pass === pass);
+    
+    document.getElementById("loginError").innerText = "";
+
+    if(account){
+        currentUser = { user: account.user, role: account.role };
+        
+        // Ẩn form login
+        document.getElementById("loginForm").style.display = "none";
+        
+        // Hiển thị thanh chức năng
+        document.getElementById("userActions").style.display = "block";
+        
+        const isSuperAdmin = currentUser.role === 'super-admin';
+        const isSubAdmin = currentUser.role === 'sub-admin';
+
+        // 1. Quyền Đăng bài (Super-Admin và Sub-Admin)
+        if (isSuperAdmin || isSubAdmin) {
+            document.getElementById("postSection").style.display = "block";
+            document.getElementById("postFormTitle").innerText = `Đăng bài (${currentUser.role.toUpperCase()})`;
+        } else {
+            document.getElementById("postSection").style.display = "none";
+        }
+
+        // 2. Quyền Quản lý tài khoản (Chỉ Super-Admin)
+        document.getElementById("btnAccountMng").style.display = isSuperAdmin ? "inline-block" : "none";
+        
+        // Cuộn lên đầu form chức năng
+        const scrollToElement = isSuperAdmin || isSubAdmin ? "postSection" : "userActions";
+        document.getElementById(scrollToElement).scrollIntoView({ behavior: "smooth", block: "start" });
+        
+        // Cập nhật menu
+        document.getElementById("menuLogout").style.display = "block";
+        
+        renderInfo();
+    } else {
+        document.getElementById("loginError").innerText = "Sai tên đăng nhập hoặc mật khẩu!";
+    }
+}
+
+function logout() {
+    currentUser = null;
+    document.getElementById("postSection").style.display = "none";
+    document.getElementById("userActions").style.display = "none";
+    document.getElementById("loginForm").style.display = "none";
+    document.getElementById("changePassForm").style.display = "none";
+    document.getElementById("accountMngForm").style.display = "none";
+
+    document.getElementById("menuLogout").style.display = "none";
+    document.getElementById("username").value = "";
+    document.getElementById("password").value = "";
+    renderInfo();
+}
+
+// Đổi mật khẩu
+function showChangePass() {
+    document.getElementById("changePassForm").style.display = "block";
+    document.getElementById("passMsg").innerText = "";
+    document.getElementById("currentPassword").value = "";
+    document.getElementById("newPassword").value = "";
+    document.getElementById("changePassForm").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function hideChangePass() {
+    document.getElementById("changePassForm").style.display = "none";
+}
+
+function changePassword() {
+    const currentPass = document.getElementById("currentPassword").value.trim();
+    const newPass = document.getElementById("newPassword").value.trim();
+    
+    if(currentPass === "" || newPass === "") {
+        document.getElementById("passMsg").style.color = "red";
+        return document.getElementById("passMsg").innerText = "Vui lòng nhập đầy đủ mật khẩu!";
+    }
+    
+    const users = JSON.parse(localStorage.getItem("users"));
+    const userIndex = users.findIndex(u => u.user === currentUser.user);
+    
+    if(users[userIndex].pass !== currentPass) {
+        document.getElementById("passMsg").style.color = "red";
+        return document.getElementById("passMsg").innerText = "Mật khẩu hiện tại không đúng!";
+    }
+
+    users[userIndex].pass = newPass;
+    localStorage.setItem("users", JSON.stringify(users));
+    
+    document.getElementById("passMsg").style.color = "green";
+    document.getElementById("passMsg").innerText = "Mật khẩu đã được cập nhật thành công!";
+    document.getElementById("currentPassword").value = "";
+    document.getElementById("newPassword").value = "";
+}
+
+// Gửi thông tin (Chỉ Super-Admin và Sub-Admin)
+function submitInfo() {
+    if (!currentUser || (currentUser.role !== 'super-admin' && currentUser.role !== 'sub-admin')) {
+        return alert("Bạn không có quyền đăng bài!");
+    }
+
+    const text = document.getElementById("infoText").value.trim();
+    const file = document.getElementById("infoImage").files[0];
+
+    if(text === "" && !file) return alert("Vui lòng nhập thông tin hoặc chọn ảnh!");
+
+    const now = new Date();
+    const timeString = now.toLocaleTimeString() + " - " + now.toLocaleDateString();
+
+    const info = {
+        user: currentUser.user, 
+        time: timeString, 
+        content: text, 
+        image: null,
+        id: Date.now() // Unique ID
+    };
+
+    const saveAndRender = (imgData = null) => {
+        info.image = imgData;
+        infoData.unshift(info); // Đăng bài mới lên đầu
+        localStorage.setItem("infoData", JSON.stringify(infoData));
+        renderInfo();
+        document.getElementById("infoText").value = "";
+        document.getElementById("infoImage").value = "";
+    };
+
+    if(file){
+        const reader = new FileReader();
+        reader.onload = function(e){
+            saveAndRender(e.target.result);
+        }
+        reader.readAsDataURL(file);
+    } else {
+        saveAndRender();
+    }
+}
+
+// Xoá bài
+function deleteInfo(id) {
+    if (!currentUser) return;
+
+    const infoIndex = infoData.findIndex(info => info.id === id);
+    if(infoIndex > -1){
+        const info = infoData[infoIndex];
+        
+        const isHighLevelAdmin = (currentUser.role === 'super-admin' || currentUser.role === 'sub-admin');
+        const isOwner = currentUser.user === info.user;
+
+        // Super/Sub-Admin có thể xoá bất kỳ bài nào. Member chỉ có thể xoá bài của chính mình.
+        const canDelete = isHighLevelAdmin || isOwner;
+
+        if(canDelete) {
+            infoData.splice(infoIndex, 1);
+            localStorage.setItem("infoData", JSON.stringify(infoData));
+            renderInfo();
+        } else {
+            alert("Bạn không có quyền xoá bài viết này.");
+        }
+    }
+}
+
+// Hiển thị thông tin và thêm nút Xoá
+function renderInfo() {
+    const container = document.getElementById("infoList");
+    container.innerHTML = "";
+    infoData.forEach(info => {
+        const div = document.createElement("div");
+        div.className = "infoItem";
+
+        const header = document.createElement("div");
+        header.className = "infoHeader";
+        header.innerText = `[${info.user}] lúc ${info.time}`;
+
+        const content = document.createElement("div");
+        content.innerText = info.content;
+
+        div.appendChild(header);
+        div.appendChild(content);
+
+        if(info.image){
+            const img = document.createElement("img");
+            img.src = info.image;
+            img.className = "infoImage";
+            div.appendChild(img);
+        }
+
+        // Thêm nút Xoá
+        const isHighLevelAdmin = (currentUser && (currentUser.role === 'super-admin' || currentUser.role === 'sub-admin'));
+        const isOwner = currentUser && currentUser.user === info.user;
+
+        if (isHighLevelAdmin || isOwner) {
+            const delBtn = document.createElement("button");
+            delBtn.innerText = "Xoá bài";
+            delBtn.className = "delete-btn";
+            delBtn.onclick = function() {
+                deleteInfo(info.id);
+            };
+            div.appendChild(delBtn);
+        }
+
+        container.appendChild(div);
+    });
+}
+
+// --- Chức năng Quản lý Tài khoản (Chỉ Super-Admin) ---
+
+function showAccountManagement() {
+    // Chỉ Super-Admin mới có quyền quản lý
+    if (currentUser.role !== 'super-admin') return;
+
+    document.getElementById("postSection").style.display = "none";
+    document.getElementById("userActions").style.display = "none";
+    document.getElementById("accountMngForm").style.display = "block";
+    renderAccountList();
+    document.getElementById("accountMngForm").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function hideAccountManagement() {
+    document.getElementById("accountMngForm").style.display = "none";
+    
+    // Hiển thị lại các form chính
+    document.getElementById("userActions").style.display = "block";
+    document.getElementById("postSection").style.display = (currentUser.role === 'super-admin' || currentUser.role === 'sub-admin') ? "block" : "none";
+}
+
+function renderAccountList() {
+    const accountListDiv = document.getElementById("accountList");
+    accountListDiv.innerHTML = "";
+    const users = JSON.parse(localStorage.getItem("users"));
+
+    // Hiển thị tất cả tài khoản TRỪ tài khoản đang đăng nhập
+    const accountsToDisplay = users.filter(u => u.user !== currentUser.user); 
+
+    if (accountsToDisplay.length === 0) {
+         accountListDiv.innerHTML = "<p style='text-align: center; color: #6C757D;'>Không có tài khoản khác để quản lý.</p>";
+         return;
+    }
+    
+    accountsToDisplay.forEach(user => {
+        const div = document.createElement("div");
+        div.className = "account-item";
+        
+        const info = document.createElement("div");
+        info.className = "account-info";
+        info.innerText = `${user.user}`; // Hiển thị tên tài khoản
+
+        const actions = document.createElement("div");
+        actions.className = "account-actions";
+        
+        // Select để chỉnh sửa cấp bậc
+        const roleSelect = document.createElement("select");
+        roleSelect.id = `role-${user.user}`;
+        roleSelect.innerHTML = `
+            <option value="member" ${user.role === 'member' ? 'selected' : ''}>Member</option>
+            <option value="sub-admin" ${user.role === 'sub-admin' ? 'selected' : ''}>Sub-Admin</option>
+            <option value="super-admin" ${user.role === 'super-admin' ? 'selected' : ''}>Super-Admin</option>
+        `;
+        
+        // Nút Lưu thay đổi
+        const saveBtn = document.createElement("button");
+        saveBtn.innerText = "Lưu Quyền";
+        saveBtn.style.background = "#007BFF";
+        saveBtn.onclick = function() {
+            updateUserRole(user.user, roleSelect.value);
+        };
+        
+        // Nút Xoá tài khoản
+        const delBtn = document.createElement("button");
+        delBtn.innerText = "Xoá TK";
+        delBtn.onclick = function() {
+            if(confirm(`Bạn có chắc muốn xoá tài khoản ${user.user}?`)){
+                deleteUser(user.user);
+            }
+        };
+
+        actions.appendChild(roleSelect);
+        actions.appendChild(saveBtn);
+        actions.appendChild(delBtn);
+
+        div.appendChild(info);
+        div.appendChild(actions);
+        accountListDiv.appendChild(div);
+    });
+}
+
+// Hàm cập nhật cấp bậc
+function updateUserRole(username, newRole) {
+    if (username === currentUser.user) {
+        return alert("Không thể tự chỉnh sửa quyền hạn của Admin đang đăng nhập!");
+    }
+    
+    let users = JSON.parse(localStorage.getItem("users"));
+    const userIndex = users.findIndex(u => u.user === username);
+
+    if (userIndex > -1) {
+        users[userIndex].role = newRole;
+        localStorage.setItem("users", JSON.stringify(users));
+        alert(`Đã cập nhật quyền hạn của ${username} thành ${newRole} thành công!`);
+        renderAccountList(); // Render lại danh sách
+    }
+}
+
+// Hàm tạo tài khoản mới (Super-Admin có thể chọn role)
+function createUser() {
+    const username = document.getElementById("newUsername").value.trim();
+    const password = document.getElementById("newUserPassword").value.trim();
+    const role = document.getElementById("createRoleSelect").value;
+    
+    document.getElementById("createUserMsg").innerText = "";
+    
+    if(username === "" || password === "") {
+        document.getElementById("createUserMsg").style.color = "red";
+        return document.getElementById("createUserMsg").innerText = "Vui lòng nhập đầy đủ thông tin!";
+    }
+
+    let users = JSON.parse(localStorage.getItem("users"));
+
+    if(users.some(u => u.user === username)) {
+        document.getElementById("createUserMsg").style.color = "red";
+        return document.getElementById("createUserMsg").innerText = "Tên đăng nhập đã tồn tại!";
+    }
+
+    // Tạo tài khoản với role đã chọn
+    users.push({ user: username, pass: password, role: role });
+    localStorage.setItem("users", JSON.stringify(users));
+    
+    document.getElementById("createUserMsg").style.color = "green";
+    document.getElementById("createUserMsg").innerText = `Đã tạo tài khoản ${username} (${role}) thành công!`;
+    
+    // Clear form
+    document.getElementById("newUsername").value = "";
+    document.getElementById("newUserPassword").value = "";
+    
+    renderAccountList(); // Cập nhật danh sách
+}
+
+function deleteUser(username) {
+    if (username === currentUser.user) return alert("Bạn không thể xoá tài khoản của chính mình!");
+
+    let users = JSON.parse(localStorage.getItem("users"));
+    const initialLength = users.length;
+    
+    users = users.filter(u => u.user !== username);
+    
+    if (users.length < initialLength) {
+        localStorage.setItem("users", JSON.stringify(users));
+        renderAccountList();
+        alert(`Đã xoá tài khoản ${username} thành công!`);
+    }
+}
+</script>
+</body>
+</html>
